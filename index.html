@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>วงล้อสุ่ม - เครื่องมือสอน</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            max-width: 600px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: white;
+            margin-bottom: 30px;
+            font-size: 3em;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+            font-weight: 900;
+        }
+        
+        .wheel-container {
+            position: relative;
+            margin: 0 auto 30px;
+            width: 400px;
+            height: 400px;
+        }
+        
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0,0,0,0.3);
+            transition: transform 4s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        
+        .segment {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: 100% 100%;
+        }
+        
+        .segment-inner {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 900;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.9);
+            clip-path: polygon(0 0, 100% 0, 0 100%);
+            padding-left: 40%;
+            padding-top: 20%;
+        }
+        
+        .pointer {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid #ff4757;
+            z-index: 10;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+        
+        .center-circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 140px;
+            height: 140px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 50%;
+            z-index: 5;
+            box-shadow: 0 0 25px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 900;
+            color: #333;
+            border: 6px solid #ff4757;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        button {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.3);
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .settings-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .setting-group {
+            margin-bottom: 15px;
+            text-align: left;
+        }
+        
+        .setting-group label {
+            color: white;
+            font-weight: bold;
+            margin-bottom: 8px;
+            display: block;
+        }
+        
+        .setting-group input, .setting-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+        }
+        
+        .number-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        
+        .admin-panel {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .admin-toggle {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            margin-bottom: 15px;
+        }
+        
+        .admin-controls {
+            display: none;
+        }
+        
+        .admin-controls.show {
+            display: block;
+        }
+        
+        .preset-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            gap: 8px;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .preset-btn {
+            background: linear-gradient(45deg, #a8e6cf, #7fcdcd);
+            padding: 8px 10px;
+            font-size: 14px;
+        }
+        
+        .sound-controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .volume-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .volume-control input[type="range"] {
+            width: 100px;
+        }
+        
+        .result-display {
+            font-size: 36px;
+            font-weight: 900;
+            color: white;
+            margin-top: 20px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+            min-height: 50px;
+            line-height: 1.2;
+        }
+        
+        .hidden {
+            position: absolute;
+            left: -9999px;
+            opacity: 0;
+        }
+        
+        .quick-presets {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        
+        .quick-preset-btn {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            font-size: 12px;
+            padding: 8px 15px;
+        }
+        
+        @media (max-width: 600px) {
+            .wheel-container {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .center-circle {
+                width: 110px;
+                height: 110px;
+                font-size: 32px;
+            }
+            
+            .segment-inner {
+                font-size: 20px;
+            }
+            
+            h1 {
+                font-size: 2.5em;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .preset-buttons {
+                grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+            }
+            
+            .result-display {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 วงล้อครูฟิสิกส์</h1>
+        
+        <!-- ตั้งค่าพื้นฐาน -->
+        <div class="settings-panel">
+            <div class="quick-presets">
+                <button class="quick-preset-btn" onclick="setQuickPreset('student', 1, 40)">นักเรียน 1-40</button>
+                <button class="quick-preset-btn" onclick="setQuickPreset('group', 1, 6)">กลุ่ม 1-6</button>
+                <button class="quick-preset-btn" onclick="setQuickPreset('team', 1, 8)">ทีม 1-8</button>
+                <button class="quick-preset-btn" onclick="setQuickPreset('number', 1, 10)">ตัวเลข 1-10</button>
+            </div>
+            
+            <div class="number-range">
+                <div class="setting-group">
+                    <label>🔢 เริ่มต้น:</label>
+                    <input type="number" id="startNumber" value="1" min="0" max="100">
+                </div>
+                <div class="setting-group">
+                    <label>🔢 สิ้นสุด:</label>
+                    <input type="number" id="endNumber" value="8" min="1" max="100">
+                </div>
+            </div>
+            
+            <div class="setting-group">
+                <label>📝 คำนำหน้า:</label>
+                <select id="prefixSelect">
+                    <option value="">ไม่มีคำนำหน้า</option>
+                    <option value="นักเรียนที่ ">นักเรียนที่ </option>
+                    <option value="กลุ่ม ">กลุ่ม </option>
+                    <option value="ทีม ">ทีม </option>
+                    <option value="หมายเลข ">หมายเลข </option>
+                </select>
+            </div>
+            
+            <button onclick="updateWheel()" style="background: linear-gradient(45deg, #2ed573, #7bed9f); width: 100%;">
+                ✅ อัปเดตวงล้อ
+            </button>
+        </div>
+        
+        <!-- เสียงประกอบ -->
+        <div class="sound-controls">
+            <button id="soundToggle" onclick="toggleSound()">🔊 เสียง: เปิด</button>
+            <div class="volume-control">
+                <span style="color: white; font-size: 12px;">🔉</span>
+                <input type="range" id="volumeSlider" min="0" max="100" value="70" onchange="updateVolume()">
+                <span style="color: white; font-size: 12px;">🔊</span>
+            </div>
+        </div>
+        
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <div class="wheel" id="wheel">
+                <!-- ตัวเลขจะแสดงที่นี่ -->
+            </div>
+            <div class="center-circle" id="centerResult">?</div>
+        </div>
+        
+        <div class="controls">
+            <button id="spinBtn" onclick="spin()">🎲 หมุนวงล้อ</button>
+            <button id="resetBtn" onclick="reset()">🔄 รีเซ็ต</button>
+        </div>
+        
+        <!-- แผงควบคุมครู -->
+        <div class="admin-panel">
+            <button class="admin-toggle" id="adminToggle" onclick="toggleAdmin()">🎓 ตั้งค่าครู</button>
+            
+            <div class="admin-controls" id="adminControls">
+                <p style="color: white; margin-bottom: 15px; font-size: 14px;">
+                    🎯 กำหนดผลลัพธ์ที่ต้องการ (เพื่อการสาธิต):
+                </p>
+                
+                <div class="preset-buttons" id="presetButtons"></div>
+                
+                <p style="color: #ccc; font-size: 11px; margin-top: 10px; text-align: center;">
+                    💡 เคล็ดลับ: คลิกตัวเลขเพื่อกำหนดผล หรือใช้คีย์บอร์ด 1-9, 0
+                </p>
+            </div>
+        </div>
+        
+        <div class="result-display" id="resultText"></div>
+    </div>
+
+    <script>
+        let segments = [];
+        let colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffa726', '#ab47bc', '#26a69a', '#ef5350', '#5dade2', '#58d68d'];
+        let isSpinning = false;
+        let selectedResult = null;
+        let currentRotation = 0;
+        let soundEnabled = true;
+        let volume = 0.7;
+        let prefix = '';
+        
+        // Audio Context และ Sound Effects
+        let audioContext;
+        let spinSound, resultSound, clickSound;
+        
+        function initAudio() {
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+        
+        function createTone(frequency, duration, volume = 0.3) {
+            if (!soundEnabled || !audioContext) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0, audioContext.currentTime);
+            gainNode.gain.linearRampToValueAtTime(volume * (window.volume || 0.7), audioContext.currentTime + 0.01);
+            gainNode.gain.linearRampToValueAtTime(0, audioContext.currentTime + duration);
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playSpinSound() {
+            if (!soundEnabled) return;
+            // เสียงหมุน - ความถี่เพิ่มขึ้น
+            for (let i = 0; i < 40; i++) {
+                setTimeout(() => {
+                    createTone(200 + (i * 10), 0.1, 0.2);
+                }, i * 100);
+            }
+        }
+        
+        function playResultSound() {
+            if (!soundEnabled) return;
+            // เสียงผลลัพธ์ - เสียงชัยชนะ
+            createTone(523.25, 0.3, 0.4); // C5
+            setTimeout(() => createTone(659.25, 0.3, 0.4), 150); // E5
+            setTimeout(() => createTone(783.99, 0.5, 0.4), 300); // G5
+        }
+        
+        function playClickSound() {
+            if (!soundEnabled) return;
+            createTone(800, 0.1, 0.2);
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const btn = document.getElementById('soundToggle');
+            btn.textContent = soundEnabled ? '🔊 เสียง: เปิด' : '🔇 เสียง: ปิด';
+            btn.style.background = soundEnabled ? 
+                'linear-gradient(45deg, #2ed573, #7bed9f)' : 
+                'linear-gradient(45deg, #ff6b6b, #ff8e8e)';
+            
+            if (soundEnabled) {
+                initAudio();
+                playClickSound();
+            }
+        }
+        
+        function updateVolume() {
+            volume = document.getElementById('volumeSlider').value / 100;
+            playClickSound();
+        }
+        
+        function setQuickPreset(type, start, end) {
+            playClickSound();
+            document.getElementById('startNumber').value = start;
+            document.getElementById('endNumber').value = end;
+            
+            const prefixSelect = document.getElementById('prefixSelect');
+            switch(type) {
+                case 'student':
+                    prefixSelect.value = 'นักเรียนที่ ';
+                    break;
+                case 'group':
+                    prefixSelect.value = 'กลุ่ม ';
+                    break;
+                case 'team':
+                    prefixSelect.value = 'ทีม ';
+                    break;
+                case 'number':
+                    prefixSelect.value = 'หมายเลข ';
+                    break;
+                default:
+                    prefixSelect.value = '';
+            }
+            
+            updateWheel();
+        }
+        
+        function updateWheel() {
+            playClickSound();
+            const start = parseInt(document.getElementById('startNumber').value);
+            const end = parseInt(document.getElementById('endNumber').value);
+            prefix = document.getElementById('prefixSelect').value;
+            
+            if (start >= end) {
+                alert('❌ ตัวเลขเริ่มต้นต้องน้อยกว่าตัวเลขสิ้นสุด!');
+                return;
+            }
+            
+            if (end - start > 50) {
+                alert('❌ จำนวนตัวเลขไม่ควรเกิน 50 ตัว เพื่อความสวยงามของวงล้อ');
+                return;
+            }
+            
+            // สร้างอาเรย์ตัวเลข
+            segments = [];
+            for (let i = start; i <= end; i++) {
+                segments.push(i.toString());
+            }
+            
+            // ขยายสีให้เพียงพอ
+            while (colors.length < segments.length) {
+                colors = [...colors, ...colors];
+            }
+            
+            createWheel();
+            createPresetButtons();
+            reset();
+            
+            document.getElementById('resultText').innerHTML = 
+                `✅ อัปเดตวงล้อแล้ว: ${prefix}${start}-${end} (${segments.length} ตัวเลือก)`;
+        }
+        
+        function createWheel() {
+            const wheel = document.getElementById('wheel');
+            const segmentAngle = 360 / segments.length;
+            
+            wheel.innerHTML = '';
+            
+            segments.forEach((segment, index) => {
+                const segmentElement = document.createElement('div');
+                segmentElement.className = 'segment';
+                segmentElement.style.transform = `rotate(${index * segmentAngle}deg)`;
+                
+                const segmentInner = document.createElement('div');
+                segmentInner.className = 'segment-inner';
+                segmentInner.style.backgroundColor = colors[index % colors.length];
+                segmentInner.textContent = prefix + segment;
+                
+                segmentElement.appendChild(segmentInner);
+                wheel.appendChild(segmentElement);
+            });
+        }
+        
+        function createPresetButtons() {
+            const container = document.getElementById('presetButtons');
+            container.innerHTML = '';
+            
+            segments.forEach(segment => {
+                const button = document.createElement('button');
+                button.className = 'preset-btn';
+                button.textContent = prefix + segment;
+                button.onclick = () => setResult(segment);
+                container.appendChild(button);
+            });
+        }
+        
+        function setResult(result) {
+            playClickSound();
+            selectedResult = result;
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.style.transform = '';
+                btn.style.boxShadow = '';
+            });
+            
+            event.target.style.transform = 'scale(1.1)';
+            event.target.style.boxShadow = '0 0 15px rgba(255, 255, 255, 0.8)';
+            
+            document.getElementById('resultText').innerHTML = 
+                `🎯 ผลที่กำหนด: <span style="color: #ffd700;">${prefix}${result}</span>`;
+        }
+        
+        function spin() {
+            if (isSpinning) return;
+            
+            initAudio();
+            playClickSound();
+            
+            isSpinning = true;
+            document.getElementById('spinBtn').disabled = true;
+            document.getElementById('resultText').textContent = '';
+            document.getElementById('centerResult').textContent = '🎲';
+            
+            playSpinSound();
+            
+            const wheel = document.getElementById('wheel');
+            const segmentAngle = 360 / segments.length;
+            
+            let finalResult;
+            let targetAngle;
+            
+            if (selectedResult) {
+                // ใช้ผลลัพธ์ที่กำหนด
+                finalResult = selectedResult;
+                const resultIndex = segments.indexOf(finalResult);
+                const resultAngle = resultIndex * segmentAngle;
+                targetAngle = 1440 + (360 - resultAngle) - (segmentAngle / 2);
+            } else {
+                // สุ่มปกติ
+                finalResult = segments[Math.floor(Math.random() * segments.length)];
+                const resultIndex = segments.indexOf(finalResult);
+                const resultAngle = resultIndex * segmentAngle;
+                targetAngle = 1440 + (360 - resultAngle) - (segmentAngle / 2);
+            }
+            
+            // เพิ่มการสุ่มเล็กน้อยเพื่อให้ดูธรรมชาติ
+            targetAngle += (Math.random() - 0.5) * (segmentAngle * 0.3);
+            
+            currentRotation += targetAngle;
+            wheel.style.transform = `rotate(${currentRotation}deg)`;
+            
+            // อัปเดตผลลัพธ์ตรงกลางทีละน้อย
+            let updateCount = 0;
+            const updateInterval = setInterval(() => {
+                updateCount++;
+                const randomResult = segments[Math.floor(Math.random() * segments.length)];
+                document.getElementById('centerResult').textContent = randomResult;
+                
+                if (updateCount > 15) {
+                    clearInterval(updateInterval);
+                }
+            }, 200);
+            
+            // แสดงผลลัพธ์หลังจากหมุนเสร็จ
+            setTimeout(() => {
+                clearInterval(updateInterval);
+                document.getElementById('centerResult').textContent = finalResult;
+                
+                isSpinning = false;
+                document.getElementById('spinBtn').disabled = false;
+                document.getElementById('resultText').innerHTML = 
+                    `🎉 ผลลัพธ์: <span style="color: #ffd700; font-size: 1.3em; font-weight: 900;">${prefix}${finalResult}</span>`;
+                
+                playResultSound();
+                
+                // รีเซ็ตการเลือก
+                selectedResult = null;
+                document.querySelectorAll('.preset-btn').forEach(btn => {
+                    btn.style.transform = '';
+                    btn.style.boxShadow = '';
+                });
+                
+                // เอฟเฟกต์ฉลอง
+                celebrate();
+            }, 4000);
+        }
+        
+        function celebrate() {
+            const center = document.getElementById('centerResult');
+            const result = document.getElementById('resultText');
+            
+            center.style.animation = 'none';
+            result.style.animation = 'none';
+            
+            setTimeout(() => {
+                center.style.animation = 'pulse 0.6s ease-in-out 4';
+                result.style.animation = 'pulse 0.6s ease-in-out 4';
+            }, 10);
+        }
+        
+        function reset() {
+            if (isSpinning) return;
+            
+            playClickSound();
+            
+            const wheel = document.getElementById('wheel');
+            wheel.style.transition = 'none';
+            wheel.style.transform = 'rotate(0deg)';
+            currentRotation = 0;
+            
+            setTimeout(() => {
+                wheel.style.transition = 'transform 4s cubic-bezier(0.25, 0.1, 0.25, 1)';
+            }, 100);
+            
+            document.getElementById('centerResult').textContent = '?';
+            document.getElementById('resultText').textContent = '';
+            selectedResult = null;
+            
+            document.querySelectorAll('.preset-btn').forEach(btn => {
+                btn.style.transform = '';
+                btn.style.boxShadow = '';
+            });
+        }
+        
+        function toggleAdmin() {
+            playClickSound();
+            const controls = document.getElementById('adminControls');
+            controls.classList.toggle('show');
+            
+            const toggle = document.getElementById('adminToggle');
+            if (controls.classList.contains('show')) {
+                toggle.textContent = '🔒 ซ่อนตั้งค่า';
+            } else {
+                toggle.textContent = '🎓 ตั้งค่าครู';
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '1' && e.key <= '9') {
+                const num = e.key;
+                if (segments.includes(num)) {
+                    setResult(num);
+                }
+            } else if (e.key === '0') {
+                if (segments.includes('0')) {
+                    setResult('0');
+                } else if (segments.includes('10')) {
+                    setResult('10');
+                }
+            } else if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                spin();
+            } else if (e.key === 'r' || e.key === 'R') {
+                reset();
+            }
+        });
+        
+        // CSS Animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes pulse {
+                0% { transform: scale(1); }
+                50% { transform: scale(1.15); }
+                100% { transform: scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        // เริ่มต้น
+        window.onload = () => {
+            updateWheel();
+            initAudio();
+        };
+    </script>
+</body>
+</html>
